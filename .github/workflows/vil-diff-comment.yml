@@ -34,17 +34,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Nothing to post if this branch has no open PR.
+      # Nothing to post if this branch has no open PR. On pull_request events
+      # github.ref_name is "<number>/merge", so the branch name comes from
+      # github.head_ref there.
       - name: Find PR for this branch
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
-          pr_json="$(gh pr list --head "${GITHUB_REF_NAME}" --state open \
+          pr_json="$(gh pr list --head "$BRANCH" --state open \
             --json number,baseRefName --jq '.[0] // empty')"
           if [ -z "$pr_json" ]; then
-            echo "No open PR for ${GITHUB_REF_NAME}; nothing to do."
+            echo "No open PR for $BRANCH; nothing to do."
             echo "found=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -62,14 +65,16 @@ jobs:
         id: diff
         env:
           BASE_REF: ${{ steps.pr.outputs.base }}
+          # The branch tip, not the merge commit that pull_request events check out.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           git fetch origin "$BASE_REF" --depth=1000
-          merge_base="$(git merge-base "origin/$BASE_REF" HEAD)"
-          if python3 scripts/vil_diff_table.py "$merge_base" "$GITHUB_SHA" \
+          merge_base="$(git merge-base "origin/$BASE_REF" "$HEAD_SHA")"
+          if python3 scripts/vil_diff_table.py "$merge_base" "$HEAD_SHA" \
               --out body.md \
               --marker '<!-- vil-diff-table -->' \
-              --context "_Comparing merge-base with \`$BASE_REF\` to \`${GITHUB_SHA:0:7}\`._"
+              --context "_Comparing merge-base with \`$BASE_REF\` to \`${HEAD_SHA:0:7}\`._"
           then
             echo "has_table=true" >> "$GITHUB_OUTPUT"
           else
