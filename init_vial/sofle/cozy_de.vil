@@ -193,10 +193,10 @@
       ],
       [
         "KC_LCTRL",
-        "KC_PGUP",
+        "KC_NO",
         "KC_WH_D",
         "KC_WH_U",
-        "KC_PGDOWN",
+        "KC_NO",
         "KC_ENTER"
       ],
       [
