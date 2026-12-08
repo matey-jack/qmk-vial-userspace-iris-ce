@@ -1,82 +1,54 @@
-# `cozy_de` on the Sofle Choc Pro
+# `cozy_de` on the Keebart Sofle Choc Pro
 
-The `cozy_de` keymap on a **Keebart Sofle Choc Pro**, as an almost pure Vial setup: nearly all of
-it is Vial data, loaded over USB, and only a little is compiled into the firmware.
+An almost pure Vial setup: nearly all of the keymap is Vial data in `cozy_de.vil`. 
+This can be hot-loaded using <https://vial.rocks> and also directly modified there, without needing a reboot of the 
+keyboard or building the firmware.
 
-| Part | What it holds |
-| --- | --- |
-| [`keyboards/keebart/sofle_choc_pro/keymaps/cozy_de/`](../../keyboards/keebart/sofle_choc_pro/keymaps/cozy_de/) | vial-qmk's own Sofle Vial keymap (same `vial.json`, keyboard UID, ten layers and unlock keys), plus the few things Vial cannot set at runtime |
-| `cozy_de.vil` | everything Vial *can* set at runtime: the layers, 9 macros, 13 key overrides and the [`settings`](#settings) |
+We still build a custom firmware for a few features listed below. (And since we have to build it, we'll define a basic 
+redundant keymap there as well. This makes the freshly flashed keyboard usable enough to actually type 
+<https://vial.rocks> into a browser. Image what trouble I had with this after unpacking my stock keyboard and not 
+knowing which key was Enter!)
+
+See the firmware source at
+[`keyboards/keebart/sofle_choc_pro/keymaps/cozy_de/`](../../keyboards/keebart/sofle_choc_pro/keymaps/cozy_de/).
 
 Edit `cozy_de.vil` in the Vial GUI or at <https://vial.rocks>, then *File → Save current layout*
-back over this file. The firmware keeps the stock UID so that the `.vil` loads onto stock Vial
-firmware just as well as onto this build.
+back over this file.
 
-## What is compiled in, and why
+## Where each feature lives, and why
 
-Only what Vial has no runtime switch for:
+**Only in the `.vil`:**
 
-- **`BOTH_SHIFTS_TURNS_ON_CAPS_WORD`** in `config.h`. Vial cannot do this at runtime, and a
+- **Macros, key overrides and QMK settings** (notably a 500 ms tapping term with permissive hold).
+  Vial builds enable key overrides, combos, tap dance, Caps Word and QMK settings for every keymap
+  (`builddefs/build_vial.mk`), so none of this needs compiling. That includes the Cozy Shift
+  mapping of the number row and the ä/Tab chameleon key.
+- **German keycodes.** The `DE_*` aliases resolve to US keycodes with `S()` or `ALGR()`, so the
+  `.vil` can store them.
+- **Split key overrides on `7`, `8`, `0` and `'`**, one for left Shift and one for right Shift.
+  This works around the vial-qmk bug from
+  [qmk_userspace_iris_cozy_keymap#14](https://github.com/matey-jack/qmk_userspace_iris_cozy_keymap/issues/14)
+  in data alone.
+
+**Only in the firmware:**
+
+- **`BOTH_SHIFTS_TURNS_ON_CAPS_WORD`.** Vial has no runtime switch for it, and a
   `KC_LSFT + KC_RSFT` combo does not work.
-- **The Win+Tab tap of `MC_WINT`** in `process_record_user()`. The `.vil` stores that key as a
-  plain `RGUI_T(KC_TAB)`, which the firmware turns into Win+Tab on tap and Win on hold. On stock
-  Vial firmware the same key taps a plain Tab.
-- **The `.vil`'s layers as `keymap.c` defaults**, so the board is usable straight after
-  flashing. They are a copy, so when the layers in the `.vil` change, `keymap.c` should follow.
+- **Fewer RGB matrix effects**, so that cycling to the standard one is quick.
+- **The stock Vial keyboard UID, unlock keys and layer count**, so that the `.vil` loads onto
+  stock Vial firmware just as well as onto this build.
+- **The Win+Tab key (`MC_WINT`).** The `.vil` stores it as `RGUI_T(KC_TAB)`; 
+  the firmware's `process_record_user()` turns its tap into Win+Tab.
+  On stock Vial firmware it taps a plain Tab.
 
-Since there is a custom build anyway, this is the place for further small compile-time options.
+**In both:**
 
-## Why so little needs compiling
+- **The layers.** The `.vil` is the source of truth; `keymap.c` carries a copy as compiled-in
+  defaults so the board is usable straight after flashing (see below). When the `.vil`'s layers
+  change, `keymap.c` should follow.
 
-- **Vial builds enable the needed features by default.** `builddefs/build_vial.mk` turns on key
-  overrides, combos, tap dance, Caps Word and QMK settings for every Vial keymap. The Cozy Shift
-  mapping of the number row and the ä/Tab chameleon key are therefore just key-override data.
-- **There are enough slots.** On an RP2040 there are 32 key overrides and 16 macros, of which
-  `cozy_de` uses 13 and 9 (`quantum/vial.h`).
-- **The matrix is the Iris CE's.** Both boards have the same 10×6 split matrix, so every keycode
-  of the original Iris CE keymap sits on the same matrix cell. The Sofle adds four outer thumb
-  keys and two encoders.
-- **German keycodes are plain keycodes.** The `DE_*` aliases of `keymap_german.h` resolve to US
-  keycodes with `S()` or `ALGR()`, so the `.vil` can store them. It uses vial-gui's older
-  spellings, such as `KC_WH_D` and `OSM(MOD_LSFT)`.
-- **The key overrides on `7`, `8`, `0` and `'` are split into a left-Shift and a right-Shift
-  pair.** vial-qmk still has the `process_key_override.c` bug from
-  [qmk_userspace_iris_cozy_keymap#14](https://github.com/matey-jack/qmk_userspace_iris_cozy_keymap/issues/14),
-  and splitting them works around it in data alone.
-
-## Settings
-
-The `settings` object of the `.vil`, keyed by qsid (Vial's QMK setting id). The names are the
-firmware's, from `quantum/qmk_settings.c`. Only the two in bold differ from QMK's defaults.
-
-| qsid   | Name                                  | Value                  |
-|--------|---------------------------------------|------------------------|
-| 1      | `grave_esc_override`                  | 0 (no overrides)       |
-| 2      | `combo_term`                          | 50 ms                  |
-| 3      | `auto_shift`                          | 0 (Auto Shift off)     |
-| 4      | `auto_shift_timeout`                  | 175 ms                 |
-| 5      | `osk_tap_toggle`                      | 5 taps                 |
-| 6      | `osk_timeout`                         | 5000 ms                |
-| **7**  | **`tapping_term`**                    | **500 ms**             |
-| 9      | `mousekey_delay`                      | 10 ms                  |
-| 10     | `mousekey_interval`                   | 20 ms                  |
-| 11     | `mousekey_move_delta`                 | 8                      |
-| 12     | `mousekey_max_speed`                  | 10                     |
-| 13     | `mousekey_time_to_max`                | 30                     |
-| 14     | `mousekey_wheel_delay`                | 10 ms                  |
-| 15     | `mousekey_wheel_interval`             | 80 ms                  |
-| 16     | `mousekey_wheel_max_speed`            | 8                      |
-| 17     | `mousekey_wheel_time_to_max`          | 40                     |
-| 18     | `tap_code_delay`                      | 0 ms                   |
-| 19     | `tap_hold_caps_delay`                 | 80 ms                  |
-| 20     | `tapping_toggle`                      | 5 taps                 |
-| 21     | `magic_settings` (bit field)          | 0 (no swaps, NKRO off) |
-| **22** | **`tapping_v2`: permissive hold**     | **1 (on)**             |
-| 23     | `tapping_v2`: hold on other key press | 0 (off)                |
-| 24     | `tapping_v2`: retro tapping           | 0 (off)                |
-| 25     | `quick_tap_term`                      | 200 ms                 |
-| 26     | `tapping_v2`: chordal hold            | 0 (off)                |
-| 27     | `flow_tap_term`                       | 0 (off)                |
+Note that the firmware maps the macro-numbers to keys, but doesn't define what the macros do. 
+It's a bit meaningless, but I left it in as a sort-of documentation.
 
 ## Flashing and loading
 
@@ -92,18 +64,16 @@ vitaly lock -u            # hold the two keys it marks until it says unlocked
 vitaly load -f cozy_de.vil
 ```
 
-Unlocking is needed because Vial refuses to write macros while locked. The unlock keys are the
-two outer keys of the top row. `load -p` previews without writing.
+Vial refuses to write macros while locked. The unlock keys are the two outer keys of the top row.
 
-## Compared with the compiled Iris CE `cozy_de`
+## Missing compared with the Iris CE `cozy_de`
 
-The original is
-[`keebio/iris_ce/keymaps/cozy_de`](https://github.com/matey-jack/qmk_userspace_iris_cozy_keymap/tree/main/keyboards/keebio/iris_ce/keymaps/cozy_de).
-It can type every character this setup can. What this setup lacks, each a candidate for a later
+The [Iris CE original](https://github.com/matey-jack/qmk_userspace_iris_cozy_keymap/tree/main/keyboards/keebio/iris_ce/keymaps/cozy_de)
+can type every character this setup can. What this setup lacks, each a candidate for a
 compiled-in customization:
 
-- **The accent macros do not clear modifiers.** Hold Shift on the é macro and you get è, because
-  ´ and ` share a key on the German layout.
-- **There is no `MX_VERS` key**, which typed out the firmware version.
-- **There is no `ENABLE_RGB_MATRIX_KEY_GROUPS`.** That effect exists only in a QMK fork, so the
-  standard RGB matrix effects are what there is.
+- **The accent macros do not clear modifiers.** Shift on the é macro gives è, because ´ and `
+  share a key on the German layout.
+- **No `MX_VERS` key** to type out the firmware version.
+- **No `ENABLE_RGB_MATRIX_KEY_GROUPS`**, which exists only in a QMK fork. (But I stopped using that on the Iris either, 
+  since I don't keep my fork updated and somehow decided that I want to build with always the latest version of QMK.)
