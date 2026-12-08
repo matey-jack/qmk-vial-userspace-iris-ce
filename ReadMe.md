@@ -1,15 +1,51 @@
-# Vial firmware for the Keebio Iris CE and Keebart Sofle Choc Pro
+# Vial firmware for the Keebart Sofle Choc Pro
 
 This repo only exists to run a GitHub Actions flow for building QMK-VIAL, cloned
 from `git@github.com:vial-kb/vial-qmk.git`.
 
-The build targets are keebio/iris_ce and keebart/sofle_choc_pro. Currently, I only really use this for the Sofle. 
+The build targets are keebio/iris_ce and keebart/sofle_choc_pro. 
+Currently, I only really use this for the Sofle. 
 
 It is a [QMK external userspace][userspace]: the firmware sources live in
 vial-qmk, this repo only carries the build targets (`qmk.json`) and any keymaps
 we want to override.
 
 [userspace]: https://docs.qmk.fm/newbs_external_userspace
+
+## How I use this
+
+I make small changes to the keyboard on [vial.rocks](https://vial.rocks), 
+then export the .vil file there and commit it here as a backup.
+
+I also have most of the keymap encoded in keymap.c so that it will be mostly usable right after flashing.
+(This is usually not up to date to the latest .vil file.)
+
+Note that the full functionality of my keymap does not work on standard QMK-Vial with just the .vil file hot-loaded.
+Reversely, just flashing the custom firmware is also not complete without the keymap. 
+See [`init_vial/sofle/`](init_vial/sofle/) for the reasons why.
+
+## The Sofle keymap
+
+I never documented this separately, because it is very similar to my [Iris CE keymap].
+
+TODO: add photograph of labeled keyboard 
+
+Quick facts to know:
+- it's made for use with German E1 as the "keyboard layout" in your operating system.
+  Thankfully, both Windows and Linux agree on levels Base, Shift, and AltGr of this keymap,
+  and it is also fully backward compatible with the plain German keymap. (Unlike US Ext Intl!)
+- It has three main layers: Base, AltGr/Nav, and Fn.
+- The AltGr/Nav layer has navigation keys mapped to the left hand's 5×3 letter area
+  and additional characters on the number keys and the right-hand side.
+- The Fn layer has Function keys F1 to F10 on the numbers, F11 and F12 below F1 and F2,
+  then some macros and keyboard controls. There are intentionally no characters or frequently used
+  functions mapped here to avoid rebooting the keyboard because of a typo.
+- There is an additional character layer that takes the form of a "magic combining accent" key.
+  It's implemented as a one-shot layer and triggers the most common accented characters like
+  à, é, è, ñ, and ç. It also has the combining accents from the German keymap,
+  so that any other accented character can also be produced. (For the rare case where it's needed.)
+
+[Iris CE keymap]: https://github.com/matey-jack/qmk_userspace_iris_cozy_keymap/
 
 ## What the Actions workflow does
 
@@ -49,11 +85,6 @@ from there, never from `keyboards/<keyboard>/`. A Vial keymap needs
 `VIAL_ENABLE = yes` in `rules.mk`, its own `vial.json`, and a
 `VIAL_KEYBOARD_UID` in `config.h`; start from the stock one in vial-qmk's
 `keyboards/<keyboard>/keymaps/vial/`.
-
-## The Sofle's `cozy_de` keymap
-
-[`init_vial/sofle/`](init_vial/sofle/) explains how it is split between a
-small custom firmware and a Vial `.vil` file that is loaded over USB.
 
 ## Building locally
 
