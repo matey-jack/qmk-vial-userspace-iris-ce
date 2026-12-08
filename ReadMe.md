@@ -27,8 +27,11 @@ See [`init_vial/sofle/`](init_vial/sofle/) for the reasons why.
 ## The Sofle keymap
 
 I never documented this separately, because it is very similar to my [Iris CE keymap].
+It also follows my long article 
+[A systematic approach for choosing a split ergo keymap for maximum transfer of muscle 
+memory](https://medium.com/@willitheowl/key-mapping-ground-rules-and-examples-for-12-column-split-keyboards-c70f66566404).
 
-TODO: add photograph of labeled keyboard 
+![My Sofle as of 2026-December.jpg](My%20Sofle%20as%20of%202026-December.jpg)
 
 Quick facts to know:
 - it's made for use with German E1 as the "keyboard layout" in your operating system.
