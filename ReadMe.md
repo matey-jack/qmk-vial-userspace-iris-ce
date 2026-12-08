@@ -22,7 +22,7 @@ the `.vil`. See [`init_vial/sofle/`](init_vial/sofle/) for the reasons why.
 
 It is very similar to my [Iris CE keymap] and follows my article
 [A systematic approach for choosing a split ergo keymap for maximum transfer of muscle
-memory](https://medium.com/@willitheowl/key-mapping-ground-rules-and-examples-for-12-column-split-keyboards-c70f66566404).
+memory][systematic-blog].
 
 ![My Sofle as of 2026-December.jpg](My%20Sofle%20as%20of%202026-December.jpg)
 
@@ -39,6 +39,7 @@ Quick facts to know:
   like à, é, è, ñ, and ç, plus combining accents to create any other accented character.
 
 [Iris CE keymap]: https://github.com/matey-jack/qmk_userspace_iris_cozy_keymap/
+[systematic-blog]: https://medium.com/@willitheowl/key-mapping-ground-rules-and-examples-for-12-column-split-keyboards-c70f66566404
 
 ## Building and flashing
 
