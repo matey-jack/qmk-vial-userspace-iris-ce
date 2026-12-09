@@ -45,7 +45,8 @@ back over this file.
 
 - **The layers.** The `.vil` is the source of truth; `keymap.c` carries a copy as compiled-in
   defaults so the board is usable straight after flashing (see below). When the `.vil`'s layers
-  change, `keymap.c` should follow.
+  change, `keymap.c` should follow. The bot comment on each PR lists the keys where they differ
+  ([`scripts/keymap_vs_vil.py`](../../scripts/keymap_vs_vil.py); run it locally the same way).
 
 Note that the firmware maps the macro-numbers to keys, but doesn't define what the macros do. 
 It's a bit meaningless, but I left it in as a sort-of documentation.

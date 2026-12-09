@@ -1,12 +1,17 @@
 name: Post Vial layout diff
 
+# The comment has two parts: the .vil changes of the PR (only when it has
+# any) and the keys where keymap.c and the .vil disagree (on every PR, since
+# either file can drift from the other).
 on:
   push:
     paths:
       - init_vial/**
+      - keyboards/**
+      - scripts/vil_diff_table.py
+      - scripts/keymap_vs_vil.py
+      - .github/workflows/vil-diff-comment.yml
   pull_request:
-    paths:
-      - init_vial/**
   workflow_dispatch:
 
 # Default to read-only; the job below grants itself what it needs.
@@ -29,9 +34,12 @@ jobs:
       pull-requests: write
 
     steps:
+      # The branch tip, not the merge commit that pull_request events check
+      # out, so that the keymap check sees the same files as the .vil diff.
       - name: Checkout
         uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
       # Nothing to post if this branch has no open PR. On pull_request events
@@ -55,11 +63,12 @@ jobs:
           echo "number=$(jq -r '.number' <<<"$pr_json")" >> "$GITHUB_OUTPUT"
           echo "base=$(jq -r '.baseRefName' <<<"$pr_json")" >> "$GITHUB_OUTPUT"
 
-      # Writes body.md itself (see the script's docstring for why): the
-      # diffed keycode/macro text comes from whatever the pushing branch put
-      # in the .vil file, so it never passes through a shell string -- there
-      # is nothing for a shell to misinterpret. Steps in a job share the
-      # runner's filesystem, so the later step just finds body.md waiting.
+      # The scripts write their Markdown straight to files (see
+      # vil_diff_table.py's docstring for why): the keycode/macro text comes
+      # from whatever the pushing branch put in the .vil file, so it never
+      # passes through a shell string -- there is nothing for a shell to
+      # misinterpret. Steps in a job share the runner's filesystem, so the
+      # last step just finds vil.md and keymap.md waiting.
       - name: Generate diff table
         if: steps.pr.outputs.found == 'true'
         id: diff
@@ -72,8 +81,7 @@ jobs:
           git fetch origin "$BASE_REF" --depth=1000
           merge_base="$(git merge-base "origin/$BASE_REF" "$HEAD_SHA")"
           if python3 scripts/vil_diff_table.py "$merge_base" "$HEAD_SHA" \
-              --out body.md \
-              --marker '<!-- vil-diff-table -->' \
+              --out vil.md \
               --context "_Comparing merge-base with \`$BASE_REF\` to \`${HEAD_SHA:0:7}\`._"
           then
             echo "has_table=true" >> "$GITHUB_OUTPUT"
@@ -82,17 +90,50 @@ jobs:
             echo "has_table=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Exits 1 when the layers differ; the table is written either way.
+      - name: Compare keymap.c with the .vil
+        if: steps.pr.outputs.found == 'true'
+        id: keymap
+        run: |
+          set -euo pipefail
+          if python3 scripts/keymap_vs_vil.py --out keymap.md; then
+            echo "differs=false" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            [ "$status" -eq 1 ] || exit "$status"
+            echo "differs=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Posts when there is something to report. An existing comment is
+      # always updated, so it doesn't keep showing differences that are fixed.
       - name: Post or update comment
-        if: steps.pr.outputs.found == 'true' && steps.diff.outputs.has_table == 'true'
+        if: steps.pr.outputs.found == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           MARKER: <!-- vil-diff-table -->
           REPO: ${{ github.repository }}
+          HAS_VIL_DIFF: ${{ steps.diff.outputs.has_table }}
+          KEYMAP_DIFFERS: ${{ steps.keymap.outputs.differs }}
         run: |
           set -euo pipefail
           existing_id="$(gh api "repos/$REPO/issues/${PR_NUMBER}/comments" \
             --jq "[.[] | select(.body | startswith(\"$MARKER\"))][0].id // empty")"
+
+          if [ "$HAS_VIL_DIFF" != "true" ] && [ "$KEYMAP_DIFFERS" != "true" ] \
+              && [ -z "$existing_id" ]; then
+            echo "Nothing to report."
+            exit 0
+          fi
+
+          {
+            printf '%s\n\n' "$MARKER"
+            if [ "$HAS_VIL_DIFF" = "true" ]; then
+              cat vil.md
+              printf '\n'
+            fi
+            cat keymap.md
+          } > body.md
 
           if [ -n "$existing_id" ]; then
             gh api "repos/$REPO/issues/comments/${existing_id}" \
