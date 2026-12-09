@@ -62,7 +62,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_NO  , DE_IEXL, MX_CENT, MX_PND , DE_EURO, KC_NO  ,                       MX_HAT , DE_PIPE, DE_LBRC, DE_RBRC, DE_IQUE, KC_DEL ,
         KC_TAB , S(KC_TAB), C(KC_LEFT), KC_UP, C(KC_RGHT), OSL(L_COMBINE),          DE_LVL5, DE_BSLS, DE_LCBR, DE_RCBR, DE_TILD, DE_DEG ,
         KC_LSFT, KC_HOME, KC_LEFT, KC_DOWN, KC_RGHT, KC_END ,                       MX_BTIC, DE_SLSH, DE_LPRN, DE_RPRN, DE_SCLN, KC_RSFT,
-        KC_LCTL, KC_PGUP, MS_WHLD, MS_WHLU, KC_PGDN, KC_ENT , KC_LGUI,     KC_NO  , DE_MUL , DE_EQL , DE_LABK, DE_RABK, DE_NDSH, KC_INS ,
+        KC_LCTL, KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_ENT , KC_LGUI,     KC_NO  , DE_MUL , DE_EQL , DE_LABK, DE_RABK, DE_NDSH, KC_INS ,
                           MS_WHLD, MS_WHLU, KC_LALT, KC_TRNS, KC_TRNS,     KC_NO  , KC_TRNS, KC_LGUI, KC_NO  , KC_RCTL
     ),
     [L_FN] = LAYOUT_split_4x6_5(
